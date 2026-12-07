@@ -1,0 +1,1125 @@
+{
+  "cultures": {
+    "vietnam": {
+      "id": "vietnam",
+      "name": {
+        "zh-TW": "越南",
+        "vi": "Việt Nam"
+      },
+      "colors": {
+        "bg": "#354B36",
+        "ink": "#E9DFC6",
+        "accent": "#87956C"
+      }
+    },
+    "taiwan": {
+      "id": "taiwan",
+      "name": {
+        "zh-TW": "臺灣",
+        "vi": "Đài Loan"
+      },
+      "colors": {
+        "bg": "#492F26",
+        "ink": "#F8EBDD",
+        "accent": "#DC9B4D"
+      }
+    },
+    "china": {
+      "id": "china",
+      "name": {
+        "zh-TW": "中華",
+        "vi": "Trung Hoa"
+      },
+      "colors": {
+        "bg": "#381E20",
+        "ink": "#D5AE6A",
+        "accent": "#8F292A"
+      }
+    },
+    "japan": {
+      "id": "japan",
+      "name": {
+        "zh-TW": "日本",
+        "vi": "Nhật Bản"
+      },
+      "colors": {
+        "bg": "#3F4540",
+        "ink": "#F6F1E7",
+        "accent": "#EBCDD0"
+      }
+    }
+  },
+  "cultureOrder": [
+    "vietnam",
+    "taiwan",
+    "china",
+    "japan"
+  ],
+  "foods": [
+    {
+      "id": "pho",
+      "culture": "vietnam",
+      "name": {
+        "zh-TW": "越南牛肉河粉",
+        "vi": "Phở bò"
+      },
+      "subtitle": {
+        "zh-TW": "清澈牛骨湯底・河內與西貢的早晨",
+        "vi": "Nước dùng xương bò trong vắt · buổi sáng Hà Nội, Sài Gòn"
+      },
+      "assetBase": "/assets/foods/pho/",
+      "assetMode": "final",
+      "thumbnail": "thumbnail.webp",
+      "complete": "complete.webp",
+      "bounds": {
+        "top": 0.302,
+        "bottom": 0.84
+      },
+      "assembledOffsetY": -0.03,
+      "steam": {
+        "x": 0.5,
+        "y": 0.36
+      },
+      "layers": [
+        {
+          "id": "bowl",
+          "file": "bowl.webp",
+          "zIndex": 10,
+          "depth": 0.2,
+          "explode": {
+            "x": 0,
+            "y": 0
+          },
+          "interactive": false,
+          "name": {
+            "zh-TW": "瓷碗",
+            "vi": "Tô sứ"
+          }
+        },
+        {
+          "id": "broth",
+          "file": "broth.webp",
+          "zIndex": 20,
+          "depth": 0.35,
+          "explode": {
+            "x": -0.06,
+            "y": -0.19
+          },
+          "hotspot": {
+            "x": 0.336,
+            "y": 0.558
+          },
+          "name": {
+            "zh-TW": "高湯",
+            "vi": "Nước dùng"
+          },
+          "description": {
+            "zh-TW": "以牛骨長時間熬煮，加入烤過的洋蔥、薑與八角、肉桂、丁香，湯色清澈、香氣溫潤。",
+            "vi": "Hầm xương bò nhiều giờ cùng hành, gừng nướng và hồi, quế, đinh hương; nước trong, thơm dịu."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "牛骨",
+              "烤洋蔥",
+              "烤薑",
+              "八角",
+              "肉桂",
+              "魚露"
+            ],
+            "vi": [
+              "Xương bò",
+              "Hành nướng",
+              "Gừng nướng",
+              "Hoa hồi",
+              "Quế",
+              "Nước mắm"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "可能含魚露（魚類）。",
+            "vi": "Có thể chứa nước mắm (cá)."
+          }
+        },
+        {
+          "id": "noodles",
+          "file": "noodles.webp",
+          "zIndex": 30,
+          "depth": 0.5,
+          "explode": {
+            "x": 0.08,
+            "y": -0.36
+          },
+          "hotspot": {
+            "x": 0.64,
+            "y": 0.542
+          },
+          "name": {
+            "zh-TW": "河粉",
+            "vi": "Bánh phở"
+          },
+          "description": {
+            "zh-TW": "以米漿蒸製切條的扁平米粉，口感滑嫩，能吸附湯汁。",
+            "vi": "Sợi bánh dẹt làm từ bột gạo hấp, mềm mượt và thấm nước dùng."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "米",
+              "水",
+              "樹薯粉（部分店家）"
+            ],
+            "vi": [
+              "Gạo",
+              "Nước",
+              "Bột năng (tùy quán)"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "一般不含麩質，但可能與小麥製品共用設備。",
+            "vi": "Thường không chứa gluten nhưng có thể dùng chung thiết bị với lúa mì."
+          }
+        },
+        {
+          "id": "beef",
+          "file": "beef.webp",
+          "zIndex": 40,
+          "depth": 0.75,
+          "explode": {
+            "x": -0.07,
+            "y": -0.54
+          },
+          "hotspot": {
+            "x": 0.366,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "牛肉片",
+            "vi": "Thịt bò"
+          },
+          "description": {
+            "zh-TW": "生牛肉薄片放在河粉上，以滾燙高湯燙熟；也可選擇熟牛腱、牛腩。",
+            "vi": "Thịt bò tái thái mỏng, chần bằng nước dùng sôi; có thể chọn nạm, gầu, bắp."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "牛里肌",
+              "牛腱",
+              "牛腩"
+            ],
+            "vi": [
+              "Thăn bò",
+              "Bắp bò",
+              "Nạm bò"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "生食或半熟肉品，孕婦及免疫力較弱者請斟酌。",
+            "vi": "Thịt tái/chưa chín hoàn toàn; phụ nữ mang thai và người miễn dịch yếu nên cân nhắc."
+          }
+        },
+        {
+          "id": "herbs",
+          "file": "herbs.webp",
+          "zIndex": 50,
+          "depth": 1,
+          "explode": {
+            "x": 0.04,
+            "y": -0.72
+          },
+          "hotspot": {
+            "x": 0.627,
+            "y": 0.51
+          },
+          "name": {
+            "zh-TW": "香草與豆芽",
+            "vi": "Rau thơm & giá"
+          },
+          "description": {
+            "zh-TW": "九層塔、豆芽與青蔥段，依個人口味加入，讓湯頭更清爽明亮。",
+            "vi": "Húng quế, giá đỗ và hành lá, thêm tùy khẩu vị để nước dùng tươi mát hơn."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "九層塔",
+              "豆芽",
+              "青蔥"
+            ],
+            "vi": [
+              "Húng quế",
+              "Giá đỗ",
+              "Hành lá"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "生食蔬菜請確認清洗乾淨。",
+            "vi": "Rau ăn sống, nên rửa kỹ."
+          }
+        },
+        {
+          "id": "onion-chili",
+          "file": "onion-chili.webp",
+          "zIndex": 45,
+          "depth": 0.9,
+          "explode": {
+            "x": -0.33,
+            "y": -0.42
+          },
+          "hotspot": {
+            "x": 0.341,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "洋蔥與辣椒",
+            "vi": "Hành tây & ớt"
+          },
+          "description": {
+            "zh-TW": "紫洋蔥細絲帶來清甜脆口，新鮮紅辣椒片增添辣度。",
+            "vi": "Hành tây tím thái mỏng giòn ngọt, ớt đỏ tươi thêm vị cay."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "紫洋蔥",
+              "紅辣椒"
+            ],
+            "vi": [
+              "Hành tây tím",
+              "Ớt đỏ"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "辣椒可能刺激腸胃。",
+            "vi": "Ớt có thể gây kích ứng dạ dày."
+          }
+        },
+        {
+          "id": "scallion",
+          "file": "scallion.webp",
+          "zIndex": 46,
+          "depth": 0.9,
+          "explode": {
+            "x": 0.33,
+            "y": -0.47
+          },
+          "hotspot": {
+            "x": 0.653,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "蔥花",
+            "vi": "Hành lá thái"
+          },
+          "description": {
+            "zh-TW": "上桌前撒上的蔥花，讓熱湯散發清香。",
+            "vi": "Hành lá thái nhỏ rắc lên trước khi dọn, dậy mùi thơm khi gặp nước dùng nóng."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "青蔥"
+            ],
+            "vi": [
+              "Hành lá"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        }
+      ]
+    },
+    {
+      "id": "banh-mi",
+      "culture": "vietnam",
+      "name": {
+        "zh-TW": "越南法國麵包",
+        "vi": "Bánh mì"
+      },
+      "subtitle": {
+        "zh-TW": "酥脆麵包・西貢街頭的層次",
+        "vi": "Vỏ giòn ruột xốp · hương vị đường phố Sài Gòn"
+      },
+      "assetBase": "/assets/foods/banh-mi/",
+      "assetMode": "final",
+      "thumbnail": "thumbnail.webp",
+      "complete": "complete.webp",
+      "bounds": {
+        "top": 0.359,
+        "bottom": 0.741
+      },
+      "assembledOffsetY": 0.03,
+      "steam": false,
+      "layers": [
+        {
+          "id": "bread-bottom",
+          "file": "bread-bottom.webp",
+          "zIndex": 10,
+          "depth": 0.2,
+          "explode": {
+            "x": 0,
+            "y": 0
+          },
+          "hotspot": {
+            "x": 0.318,
+            "y": 0.606
+          },
+          "name": {
+            "zh-TW": "法國麵包（底）",
+            "vi": "Bánh mì (đế)"
+          },
+          "description": {
+            "zh-TW": "越南法國麵包外殼薄脆、內裡鬆軟，常加入米粉使口感更輕盈。",
+            "vi": "Ổ bánh mì Việt vỏ mỏng giòn, ruột xốp nhẹ, thường pha thêm bột gạo."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "小麥麵粉",
+              "米粉",
+              "酵母",
+              "鹽"
+            ],
+            "vi": [
+              "Bột mì",
+              "Bột gạo",
+              "Men",
+              "Muối"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含麩質（小麥）。",
+            "vi": "Chứa gluten (lúa mì)."
+          }
+        },
+        {
+          "id": "cucumber",
+          "file": "cucumber.webp",
+          "zIndex": 20,
+          "depth": 0.35,
+          "explode": {
+            "x": 0.02,
+            "y": -0.16
+          },
+          "hotspot": {
+            "x": 0.652,
+            "y": 0.558
+          },
+          "name": {
+            "zh-TW": "小黃瓜",
+            "vi": "Dưa leo"
+          },
+          "description": {
+            "zh-TW": "切成長條的小黃瓜，清脆多汁，平衡烤肉的油香。",
+            "vi": "Dưa leo cắt thanh dài, giòn mát, cân bằng vị béo của thịt nướng."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "小黃瓜"
+            ],
+            "vi": [
+              "Dưa leo"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        },
+        {
+          "id": "pork",
+          "file": "pork.webp",
+          "zIndex": 30,
+          "depth": 0.5,
+          "explode": {
+            "x": -0.06,
+            "y": -0.32
+          },
+          "hotspot": {
+            "x": 0.342,
+            "y": 0.542
+          },
+          "name": {
+            "zh-TW": "炭烤豬肉",
+            "vi": "Thịt heo nướng"
+          },
+          "description": {
+            "zh-TW": "以魚露、香茅、蒜與糖醃漬後炭烤，焦香帶甜。",
+            "vi": "Ướp nước mắm, sả, tỏi, đường rồi nướng than, thơm cháy cạnh và ngọt nhẹ."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "豬肉",
+              "魚露",
+              "香茅",
+              "蒜",
+              "糖"
+            ],
+            "vi": [
+              "Thịt heo",
+              "Nước mắm",
+              "Sả",
+              "Tỏi",
+              "Đường"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含魚露（魚類）；可能含大豆。",
+            "vi": "Chứa nước mắm (cá); có thể chứa đậu nành."
+          }
+        },
+        {
+          "id": "pickles",
+          "file": "pickles.webp",
+          "zIndex": 40,
+          "depth": 0.65,
+          "explode": {
+            "x": 0.05,
+            "y": -0.48
+          },
+          "hotspot": {
+            "x": 0.652,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "醃蘿蔔絲",
+            "vi": "Đồ chua"
+          },
+          "description": {
+            "zh-TW": "紅蘿蔔與白蘿蔔絲以糖醋醃漬，酸甜爽脆。",
+            "vi": "Cà rốt và củ cải trắng ngâm giấm đường, chua ngọt giòn."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "紅蘿蔔",
+              "白蘿蔔",
+              "醋",
+              "糖"
+            ],
+            "vi": [
+              "Cà rốt",
+              "Củ cải trắng",
+              "Giấm",
+              "Đường"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        },
+        {
+          "id": "herbs",
+          "file": "herbs.webp",
+          "zIndex": 50,
+          "depth": 0.8,
+          "explode": {
+            "x": -0.07,
+            "y": -0.63
+          },
+          "hotspot": {
+            "x": 0.354,
+            "y": 0.51
+          },
+          "name": {
+            "zh-TW": "香菜與薄荷",
+            "vi": "Rau mùi & bạc hà"
+          },
+          "description": {
+            "zh-TW": "新鮮香菜與薄荷葉，帶來清新香氣。",
+            "vi": "Rau mùi và lá bạc hà tươi, tạo mùi thơm mát."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "香菜",
+              "薄荷"
+            ],
+            "vi": [
+              "Rau mùi",
+              "Bạc hà"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "生食蔬菜請確認清洗乾淨。",
+            "vi": "Rau ăn sống, nên rửa kỹ."
+          }
+        },
+        {
+          "id": "chili",
+          "file": "chili.webp",
+          "zIndex": 55,
+          "depth": 0.9,
+          "explode": {
+            "x": 0.29,
+            "y": -0.66
+          },
+          "hotspot": {
+            "x": 0.573,
+            "y": 0.51
+          },
+          "name": {
+            "zh-TW": "辣椒",
+            "vi": "Ớt tươi"
+          },
+          "description": {
+            "zh-TW": "新鮮紅辣椒片，依口味添加。",
+            "vi": "Ớt đỏ tươi thái lát, thêm tùy khẩu vị."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "紅辣椒"
+            ],
+            "vi": [
+              "Ớt đỏ"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "辣椒可能刺激腸胃。",
+            "vi": "Ớt có thể gây kích ứng dạ dày."
+          }
+        },
+        {
+          "id": "bread-top",
+          "file": "bread-top.webp",
+          "zIndex": 60,
+          "depth": 1,
+          "explode": {
+            "x": 0,
+            "y": -0.8
+          },
+          "name": {
+            "zh-TW": "法國麵包（蓋）",
+            "vi": "Bánh mì (nắp)"
+          },
+          "interactive": false
+        }
+      ]
+    },
+    {
+      "id": "beef-noodles",
+      "culture": "taiwan",
+      "name": {
+        "zh-TW": "臺灣牛肉麵",
+        "vi": "Mì bò Đài Loan"
+      },
+      "subtitle": {
+        "zh-TW": "紅燒湯頭・眷村記憶的國民美食",
+        "vi": "Nước dùng kho đỏ · món ăn quốc dân của Đài Loan"
+      },
+      "assetBase": "/assets/foods/beef-noodles/",
+      "assetMode": "final",
+      "thumbnail": "thumbnail.webp",
+      "complete": "complete.webp",
+      "bounds": {
+        "top": 0.336,
+        "bottom": 0.84
+      },
+      "assembledOffsetY": -0.06,
+      "steam": {
+        "x": 0.5,
+        "y": 0.38
+      },
+      "layers": [
+        {
+          "id": "bowl",
+          "file": "bowl.webp",
+          "zIndex": 10,
+          "depth": 0.2,
+          "explode": {
+            "x": 0,
+            "y": 0
+          },
+          "interactive": false,
+          "name": {
+            "zh-TW": "陶碗",
+            "vi": "Tô gốm"
+          }
+        },
+        {
+          "id": "broth",
+          "file": "broth.webp",
+          "zIndex": 20,
+          "depth": 0.35,
+          "explode": {
+            "x": -0.06,
+            "y": -0.19
+          },
+          "hotspot": {
+            "x": 0.342,
+            "y": 0.558
+          },
+          "name": {
+            "zh-TW": "紅燒湯頭",
+            "vi": "Nước dùng kho đỏ"
+          },
+          "description": {
+            "zh-TW": "豆瓣醬、醬油與牛骨熬煮，帶有八角與辣油的濃郁香氣。",
+            "vi": "Nấu từ tương đậu bản, xì dầu và xương bò; đậm đà mùi hồi và dầu ớt."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "牛骨",
+              "豆瓣醬",
+              "醬油",
+              "番茄",
+              "八角",
+              "辣油"
+            ],
+            "vi": [
+              "Xương bò",
+              "Tương đậu bản",
+              "Xì dầu",
+              "Cà chua",
+              "Hoa hồi",
+              "Dầu ớt"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含大豆、小麥（醬油）。",
+            "vi": "Chứa đậu nành, lúa mì (xì dầu)."
+          }
+        },
+        {
+          "id": "noodles",
+          "file": "noodles.webp",
+          "zIndex": 30,
+          "depth": 0.5,
+          "explode": {
+            "x": 0.08,
+            "y": -0.36
+          },
+          "hotspot": {
+            "x": 0.64,
+            "y": 0.542
+          },
+          "name": {
+            "zh-TW": "手工麵條",
+            "vi": "Mì sợi"
+          },
+          "description": {
+            "zh-TW": "粗細適中的小麥麵條，Q彈有嚼勁，能掛住濃厚湯汁。",
+            "vi": "Sợi mì lúa mì vừa phải, dai và giữ được nước dùng đậm."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "小麥麵粉",
+              "水",
+              "鹽"
+            ],
+            "vi": [
+              "Bột mì",
+              "Nước",
+              "Muối"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含麩質（小麥）。",
+            "vi": "Chứa gluten (lúa mì)."
+          }
+        },
+        {
+          "id": "beef",
+          "file": "beef.webp",
+          "zIndex": 40,
+          "depth": 0.75,
+          "explode": {
+            "x": -0.07,
+            "y": -0.54
+          },
+          "hotspot": {
+            "x": 0.366,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "紅燒牛肉",
+            "vi": "Thịt bò kho"
+          },
+          "description": {
+            "zh-TW": "牛腱與牛筋燉煮數小時，軟嫩入味，帶有膠質口感。",
+            "vi": "Bắp bò và gân bò hầm nhiều giờ, mềm, thấm vị và sần sật."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "牛腱",
+              "牛筋",
+              "醬油",
+              "冰糖"
+            ],
+            "vi": [
+              "Bắp bò",
+              "Gân bò",
+              "Xì dầu",
+              "Đường phèn"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含大豆、小麥（醬油）。",
+            "vi": "Chứa đậu nành, lúa mì (xì dầu)."
+          }
+        },
+        {
+          "id": "greens",
+          "file": "greens.webp",
+          "zIndex": 50,
+          "depth": 1,
+          "explode": {
+            "x": 0.04,
+            "y": -0.72
+          },
+          "hotspot": {
+            "x": 0.622,
+            "y": 0.51
+          },
+          "name": {
+            "zh-TW": "青江菜",
+            "vi": "Cải thìa"
+          },
+          "description": {
+            "zh-TW": "燙熟的青江菜，清脆爽口，平衡紅燒湯的濃厚。",
+            "vi": "Cải thìa chần, giòn mát, giúp cân bằng vị đậm của nước dùng."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "青江菜"
+            ],
+            "vi": [
+              "Cải thìa"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        },
+        {
+          "id": "scallion",
+          "file": "scallion.webp",
+          "zIndex": 46,
+          "depth": 0.9,
+          "explode": {
+            "x": 0.34,
+            "y": -0.46
+          },
+          "hotspot": {
+            "x": 0.653,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "蔥花",
+            "vi": "Hành lá thái"
+          },
+          "description": {
+            "zh-TW": "蔥花撒在湯面，增添清香。",
+            "vi": "Hành lá thái nhỏ rắc lên mặt nước dùng cho thơm."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "青蔥"
+            ],
+            "vi": [
+              "Hành lá"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        },
+        {
+          "id": "cilantro",
+          "file": "cilantro.webp",
+          "zIndex": 45,
+          "depth": 0.9,
+          "explode": {
+            "x": -0.33,
+            "y": -0.43
+          },
+          "hotspot": {
+            "x": 0.366,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "香菜",
+            "vi": "Rau mùi"
+          },
+          "description": {
+            "zh-TW": "點綴用的香菜葉，可依喜好增減。",
+            "vi": "Lá rau mùi để trang trí, thêm bớt tùy thích."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "香菜"
+            ],
+            "vi": [
+              "Rau mùi"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "部分人不喜香菜氣味。",
+            "vi": "Một số người không hợp mùi rau mùi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiaolongbao",
+      "culture": "china",
+      "name": {
+        "zh-TW": "小籠包",
+        "vi": "Tiểu long bao"
+      },
+      "subtitle": {
+        "zh-TW": "江南點心・十八摺的湯汁藝術",
+        "vi": "Điểm tâm Giang Nam · nghệ thuật 18 nếp gấp"
+      },
+      "assetBase": "/assets/foods/xiaolongbao/",
+      "assetMode": "final",
+      "thumbnail": "thumbnail.webp",
+      "complete": "complete.webp",
+      "bounds": {
+        "top": 0.337,
+        "bottom": 0.817
+      },
+      "assembledOffsetY": -0.04,
+      "steam": {
+        "x": 0.5,
+        "y": 0.34
+      },
+      "layers": [
+        {
+          "id": "steamer",
+          "file": "steamer.webp",
+          "zIndex": 10,
+          "depth": 0.2,
+          "explode": {
+            "x": 0,
+            "y": 0
+          },
+          "interactive": false,
+          "name": {
+            "zh-TW": "竹蒸籠",
+            "vi": "Xửng tre"
+          }
+        },
+        {
+          "id": "liner",
+          "file": "liner.webp",
+          "zIndex": 20,
+          "depth": 0.3,
+          "explode": {
+            "x": -0.02,
+            "y": -0.21
+          },
+          "hotspot": {
+            "x": 0.348,
+            "y": 0.542
+          },
+          "name": {
+            "zh-TW": "蒸籠紙",
+            "vi": "Giấy lót xửng"
+          },
+          "description": {
+            "zh-TW": "有孔的蒸籠紙讓蒸氣穿透，也避免麵皮黏在竹籠上。",
+            "vi": "Giấy lót có lỗ cho hơi nước đi qua và giữ vỏ bánh không dính vào xửng."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "烘焙紙"
+            ],
+            "vi": [
+              "Giấy nến"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "不可食用。",
+            "vi": "Không ăn được."
+          }
+        },
+        {
+          "id": "wrapper",
+          "file": "wrapper.webp",
+          "zIndex": 30,
+          "depth": 0.5,
+          "explode": {
+            "x": -0.21,
+            "y": -0.41
+          },
+          "hotspot": {
+            "x": 0.39,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "薄皮",
+            "vi": "Vỏ bánh"
+          },
+          "description": {
+            "zh-TW": "半發麵皮擀至極薄，手工捏出約十八道摺，透光而有彈性。",
+            "vi": "Vỏ bột mì cán thật mỏng, gấp tay khoảng 18 nếp, mỏng trong và dai."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "中筋麵粉",
+              "水"
+            ],
+            "vi": [
+              "Bột mì đa dụng",
+              "Nước"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含麩質（小麥）。",
+            "vi": "Chứa gluten (lúa mì)."
+          }
+        },
+        {
+          "id": "filling",
+          "file": "filling.webp",
+          "zIndex": 32,
+          "depth": 0.6,
+          "explode": {
+            "x": 0.21,
+            "y": -0.41
+          },
+          "hotspot": {
+            "x": 0.603,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "豬肉內餡",
+            "vi": "Nhân thịt heo"
+          },
+          "description": {
+            "zh-TW": "豬絞肉拌入薑、蔥、醬油與紹興酒，鮮嫩多汁。",
+            "vi": "Thịt heo xay trộn gừng, hành, xì dầu và rượu Thiệu Hưng, mềm và mọng nước."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "豬絞肉",
+              "薑",
+              "青蔥",
+              "醬油",
+              "紹興酒"
+            ],
+            "vi": [
+              "Thịt heo xay",
+              "Gừng",
+              "Hành lá",
+              "Xì dầu",
+              "Rượu Thiệu Hưng"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含大豆、小麥；可能含酒精成分。",
+            "vi": "Chứa đậu nành, lúa mì; có thể chứa cồn."
+          }
+        },
+        {
+          "id": "soup",
+          "file": "soup.webp",
+          "zIndex": 34,
+          "depth": 0.7,
+          "explode": {
+            "x": -0.2,
+            "y": -0.62
+          },
+          "hotspot": {
+            "x": 0.402,
+            "y": 0.542
+          },
+          "name": {
+            "zh-TW": "湯汁凍",
+            "vi": "Thạch nước súp"
+          },
+          "description": {
+            "zh-TW": "豬皮凍在蒸製時融化成鮮美湯汁，入口前先在湯匙上咬小口散熱。",
+            "vi": "Thạch da heo tan thành nước súp khi hấp; nên cắn nhẹ trên thìa để nguội bớt."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "豬皮凍",
+              "高湯",
+              "薑"
+            ],
+            "vi": [
+              "Thạch da heo",
+              "Nước dùng",
+              "Gừng"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "湯汁溫度高，請小心燙口。",
+            "vi": "Nước súp rất nóng, cẩn thận bỏng."
+          }
+        },
+        {
+          "id": "scallion",
+          "file": "scallion.webp",
+          "zIndex": 36,
+          "depth": 0.8,
+          "explode": {
+            "x": 0.2,
+            "y": -0.62
+          },
+          "hotspot": {
+            "x": 0.573,
+            "y": 0.526
+          },
+          "name": {
+            "zh-TW": "蔥花",
+            "vi": "Hành lá"
+          },
+          "description": {
+            "zh-TW": "拌入內餡的蔥花，增添香氣。",
+            "vi": "Hành lá trộn vào nhân, tăng mùi thơm."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "青蔥"
+            ],
+            "vi": [
+              "Hành lá"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "無常見過敏原。",
+            "vi": "Không có chất gây dị ứng phổ biến."
+          }
+        },
+        {
+          "id": "dumplings",
+          "file": "dumplings.webp",
+          "zIndex": 50,
+          "depth": 1,
+          "explode": {
+            "x": 0,
+            "y": -0.8
+          },
+          "hotspot": {
+            "x": 0.646,
+            "y": 0.51
+          },
+          "name": {
+            "zh-TW": "蒸好的小籠包",
+            "vi": "Bánh đã hấp"
+          },
+          "description": {
+            "zh-TW": "包好後大火蒸約八至十分鐘，麵皮透亮、湯汁飽滿。",
+            "vi": "Gói xong hấp lửa lớn khoảng 8–10 phút, vỏ trong và căng nước súp."
+          },
+          "ingredients": {
+            "zh-TW": [
+              "麵皮",
+              "豬肉餡",
+              "湯汁凍"
+            ],
+            "vi": [
+              "Vỏ bánh",
+              "Nhân thịt",
+              "Thạch nước súp"
+            ]
+          },
+          "allergens": {
+            "zh-TW": "含麩質、大豆；湯汁極燙。",
+            "vi": "Chứa gluten, đậu nành; nước súp rất nóng."
+          }
+        }
+      ]
+    }
+  ]
+}

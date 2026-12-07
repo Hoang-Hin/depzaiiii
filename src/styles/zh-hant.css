@@ -1,0 +1,97 @@
+:lang(zh-Hant).tv-site {
+  --tv-font: "TasteVerse Noto TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --tv-serif: "TasteVerse Iansui", "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+  line-break: strict;
+}
+:lang(zh-Hant).tv-site .tv-header .tv-brand { font-family: "Instrument Serif", Georgia, serif; }
+:lang(zh-Hant).tv-site :is(.tv-video-copy h1, .tv-video-copy h2, .tv-film-copy h2,
+  .lab-active-dish h3, .terrain-heading h3, .field-heading h2, .field-heading-small h3,
+  .field-card-text h4, .field-question h4, .field-detail-copy h3) {
+  font-family: var(--tv-serif);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: .035em;
+  line-height: 1.22;
+}
+:lang(zh-Hant).tv-site :is(h1, h2, h3, .story-interlude-line) em {
+  font-style: normal;
+  letter-spacing: inherit;
+}
+:lang(zh-Hant).tv-site .tv-video-copy h1 { font-size: clamp(35px, 6vw, 97px); }
+:lang(zh-Hant).tv-site .tv-video-copy h1 em { font-size: 1em; white-space: nowrap; }
+:lang(zh-Hant).tv-site .tv-video-copy h2 { font-size: clamp(27px, 4.5vw, 68px); }
+:lang(zh-Hant).tv-site .tv-video-copy p { line-height: 1.8; }
+@media (max-width: 760px) and (orientation: portrait) {
+  :lang(zh-Hant).tv-site .tv-video-copy h1 {
+    font-size: clamp(34px, 9vw, 56px);
+    margin-block: 8px 12px;
+  }
+  :lang(zh-Hant).tv-site .tv-video-copy h2 { font-size: clamp(26px, 7vw, 48px); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  :lang(zh-Hant).tv-site .tv-video-copy h1 { font-size: clamp(30px, 11svh, 54px); }
+  :lang(zh-Hant).tv-site .tv-video-copy h2 { font-size: clamp(24px, 9svh, 43px); }
+}
+
+/* Traditional Chinese uses its own line measures and rhythm in each section. */
+:root:lang(zh-Hant) {
+  --sans: "TasteVerse Noto TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --display: "TasteVerse Iansui", "Songti TC", "PMingLiU", serif;
+  line-break: strict;
+}
+:lang(zh-Hant).tv-site :is(.tv-chapter-toggle, #tv-chapter-menu a, .tv-language) {
+  letter-spacing: .025em;
+}
+:lang(zh-Hant).tv-site :is(.tv-cart-panel-head h2, .tv-cart-panel h3, .tv-ingredient-detail h4,
+  .lab-drawer-heading h3) {
+  font-family: var(--tv-serif);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: .035em;
+}
+:lang(zh-Hant).tv-site :is(.tv-film-copy p, .terrain-heading p, .field-heading p,
+  .field-heading-small p, .field-detail-copy p, .field-detail-copy dd, .field-card-text p,
+  .field-feedback, .tv-ingredient-detail p, .tv-cart-panel p, .tv-site-footer > span) {
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+:lang(zh-Hant).tv-site :is(.tv-video-copy p, .tv-film-copy p, .terrain-heading p, .field-heading p) {
+  max-inline-size: 30ic;
+}
+:lang(zh-Hant).tv-site .story-interlude-line {
+  width: min(88vw, 24ic);
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.4;
+  letter-spacing: .035em;
+}
+:lang(zh-Hant).tv-site .story-interlude-track::after,
+:lang(zh-Hant).tv-site .story-interlude-focus {
+  top: calc(50% + clamp(32px, 5.5vw, 84px));
+}
+:lang(zh-Hant).tv-site :is(.tv-film-time, .tv-film-nav button span, .lab-recipe-heading, .lab-click-cue) {
+  letter-spacing: .055em;
+}
+:lang(zh-Hant).tv-site :is(.lab-callouts .tv-ingredient-tag, .lab-recipe-line > span, .lab-ingredient span) {
+  line-height: 1.5;
+  letter-spacing: .015em;
+}
+:lang(zh-Hant).tv-site .tv-cart-panel .tv-row-name strong {
+  line-height: 1.55;
+  letter-spacing: .015em;
+}
+:lang(zh-Hant).tv-site .field-heading h2 { font-size: clamp(36px, 6.4vw, 80px); }
+:lang(zh-Hant).tv-site .field-heading-small h3 { font-size: clamp(27px, 4vw, 52px); }
+:lang(zh-Hant).tv-site .terrain-heading h3 { font-size: clamp(34px, 5.3vw, 78px); }
+:lang(zh-Hant).tv-site .terrain-card-copy > span { line-height: 1.5; }
+:lang(zh-Hant).tv-site .field-tabs button { text-wrap: balance; }
+html:lang(zh-Hant) .lab-drag-ghost { font-family: var(--sans); }
+
+@media (max-width: 600px) {
+  :lang(zh-Hant).tv-site .tv-film-copy { width: min(100% - 2 * var(--film-inset), 29ic); }
+  :lang(zh-Hant).tv-site .tv-film-copy p { font-size: 13px; }
+  :lang(zh-Hant).tv-site .tv-film-nav button span { line-height: 1.35; }
+  :lang(zh-Hant).tv-site .field-card-text p { font-size: 12px; }
+  :lang(zh-Hant).tv-site .field-detail-copy h3 { font-size: clamp(25px, 7vw, 34px); }
+  :lang(zh-Hant).tv-site .tv-site-footer { row-gap: 8px; }
+}
