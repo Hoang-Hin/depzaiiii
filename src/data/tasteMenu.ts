@@ -32,6 +32,11 @@ const buns = assetRoot + 'foods/xiaolongbao/parts/';
 const ing = (folder: string, id: string, name: string, price: number, x: number, y: number, w: number, z: number, group?: string): Ingredient =>
   ({id,name,img:folder+id+'.webp',price,x,y,w,z,group});
 export const recipes: Record<string, Recipe> = {
+  'bubble-tea': {
+    title:'Trà sữa trân châu', dropHint:'Chọn đường và đá',
+    bases:[{id:'tea', name:'Trân châu đường đen', img:photoRoot+'bubble-tea.webp', price:75}],
+    ingredients:[],
+  },
   'beef-noodle': {
     title: 'Tô mì của bạn', dropHint: 'Thả nguyên liệu vào tô',
     bases: [

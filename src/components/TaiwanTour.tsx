@@ -5,11 +5,14 @@ import '../styles/tour.css';
 import '../styles/journey.css';
 import TasteMenu from './TasteMenu';
 import type { MenuMode } from './TasteMenu';
-import { TourLanguage, cartName, readTourLanguage, useTourLanguage } from '../tourLanguage';
+import { TourLanguage, cartName, findCartDish, readTourLanguage, useTourLanguage } from '../tourLanguage';
 import { IngredientDetail, IngredientTag } from './IngredientCallout';
 import BrothStory from './BrothStory';
 import StoryInterlude from './StoryInterlude';
 import FieldNotes from './FieldNotes';
+import TravelBook, { Bill, useStoredList, validLine } from './TravelBook';
+import type { Draft, Line, Receipt } from './TravelBook';
+import '../styles/travel.css';
 import { dishes } from '../data/tasteMenu';
 
 const base = import.meta.env.BASE_URL + 'assets/';
@@ -18,7 +21,8 @@ const chapters = [
   { id: 'intro', number: '00', label: 'Khám phá' },
   { id: 'story-interlude', number: '01', label: 'Câu chuyện' },
   { id: 'menu', number: '02', label: 'Taste Lab' },
-  { id: 'field-guide', number: '03', label: 'Cẩm nang ẩm thực' },
+  { id: 'passport', number: '03', label: 'Taste DNA & Hộ chiếu' },
+  { id: 'field-guide', number: '04', label: 'Cẩm nang ẩm thực' },
 ] as const;
 const beef = manifest.foods.find(f => f.id === 'beef-noodles')!;
 const ingredientLabels = [
@@ -28,15 +32,6 @@ const ingredientLabels = [
   { title: 'Sợi mì kéo tay', at: .67, y: 65 },
   { title: 'Nước dùng Thảo mộc 24h', at: .76, y: 85 },
 ] as const;
-type Line = { name: string; unit: number; qty: number; dish?: string };
-
-function readCart(): Line[] {
-  try {
-    const a = JSON.parse(localStorage.getItem('tv-tour-cart') || '[]');
-    return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && Number.isInteger(x.unit) && x.unit > 0 && Number.isInteger(x.qty) && x.qty > 0 && x.qty <= 99) : [];
-  } catch { return []; }
-}
-
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const smooth = (n: number) => { n = clamp(n); return n * n * (3 - 2 * n); };
 const currency = (value: number) => 'NT$' + value.toLocaleString('en-US');
@@ -110,7 +105,7 @@ function IngredientScene({ reduced }: { reduced: boolean }) {
   const posterPath = base + 'dishes/beef-noodle/poster.webp';
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) { setReady(false); setFramesLoaded(0); return; }
     let cancelled = false;
     // Pre-decoded sprite atlases (6 × 24 frames, 800×450) let the scrub draw a frame on a canvas
     // instead of seeking the MP4 on every scroll step — seeking is what makes scrubbing stutter.
@@ -147,6 +142,7 @@ function IngredientScene({ reduced }: { reduced: boolean }) {
     const labels = Array.from(pin.querySelectorAll<HTMLElement>('.tv-video-labels li'));
     const frameBox = q<HTMLElement>('.tv-video-frame');
     if (reduced) {
+      opening.inert = false;
       frameBox.classList.remove('tv-frame-ready');
       canvas.current?.style.removeProperty('opacity');
       for (const element of [opening, dissection, ...labels]) {
@@ -169,6 +165,7 @@ function IngredientScene({ reduced }: { reduced: boolean }) {
       opening.style.transform = 'translate3d(0,' + (-24 * (1 - intro) * motion) + 'px,0)';
       dissection.style.opacity = String(detail);
       dissection.style.transform = 'translate3d(0,' + (24 * (1 - detail) * motion) + 'px,0)';
+      opening.inert = intro < .5;
       aria(opening, intro < .5);
       aria(dissection, detail < .5);
       dissection.inert = detail < .5;
@@ -275,6 +272,7 @@ function IngredientScene({ reduced }: { reduced: boolean }) {
             <h1>{t("Hương vị")}<br /><em>{t("Đài Loan.")}</em></h1>
             <p>{t("Khám phá những món ăn mang theo câu chuyện, nghệ thuật và nhịp sống của một hòn đảo.")}</p>
             <button hidden={reduced} type="button" className="tv-scroll-cue tv-video-scroll-button" disabled={openingOpacity < .5} onClick={() => { if (!scene.current || !pinned.current) return; const start = window.scrollY + scene.current.getBoundingClientRect().top; const travel = scene.current.offsetHeight - pinned.current.offsetHeight; window.scrollTo({ top: start + travel * .52, behavior: reduced ? "instant" : "smooth" }); }}><Icon name="scroll" size={25} /><span>{t("Cuộn để trải nghiệm")}</span></button>
+            <a className="tv-skip" href="#menu">{t('Đến Taste Lab')} ↗</a>
           </div>
           <div className="tv-video-dissection" inert={reduced} aria-hidden={dissectOpacity < .5}>
             <span className="tv-kicker"><i /> THE INGREDIENT UNIVERSE <span>食材世界</span></span>
@@ -339,11 +337,11 @@ function TasteLoader({ reduced }: { reduced: boolean }) {
     let frame = 0, exit = 0, cancelled = false;
     const start = performance.now();
     const reduced = initialReduced.current;
-    const minimum = reduced ? 250 : 1200;
+    const minimum = reduced ? 100 : 800;
     const canvas = rain.current;
     const ctx = canvas?.getContext('2d', {alpha:true});
     const photos = new Map<string, HTMLImageElement>();
-    for (const url of loadingFood) { const img = new Image(); img.src = url; photos.set(url,img); }
+    if (!reduced) for (const url of loadingFood) { const img = new Image(); img.fetchPriority = 'low'; img.src = url; photos.set(url,img); }
     const sprites = new Map<string, HTMLCanvasElement>();
     let canvasW=0, canvasH=0, dpr=1;
     let shownPercent=1;
@@ -436,7 +434,7 @@ function TasteLoader({ reduced }: { reduced: boolean }) {
       const elapsed = now - start;
       const ready = document.readyState === 'complete' && document.fonts.status === 'loaded';
       const raw = Math.min(1, elapsed / minimum);
-      const p = ready || elapsed > 9500 ? raw : Math.min(raw, .94);
+      const p = ready || elapsed > 3000 ? raw : Math.min(raw, .94);
       if (!reduced) simulate(p, Math.min(.04, Math.max(.001, (now-lastTick)/1000))); lastTick=now;
       const percentage=Math.max(1,Math.floor(p*100)); if(percentage!==shownPercent){shownPercent=percentage;setPercent(percentage);}
       if (p === 1 && !completed) {
@@ -444,7 +442,7 @@ function TasteLoader({ reduced }: { reduced: boolean }) {
         setFinished(true);
         exit = window.setTimeout(() => {setHidden(true); window.dispatchEvent(new Event("tasteverse:loader-ready"));}, reduced ? 0 : 550);
       }
-      if (!completed || elapsed < minimum + 1500) frame = requestAnimationFrame(tick);
+      if (!completed) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => { cancelled = true; cancelAnimationFrame(frame); clearTimeout(exit); };
@@ -472,19 +470,51 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
   const [selected, setSelected] = useState(dishes[0].id);
   const [active, setActive] = useState('intro');
   const [menuMode, setMenuMode] = useState<MenuMode>(() => location.hash === '#builder' ? 'builder' : 'detail');
-  const [cart, setCart] = useState<Line[]>(readCart), [ordered, order] = useState(false), [sound, soundOn] = useState(false);
-  const [systemMotion, setSystemMotion] = useState(() => {
-    try { return localStorage.getItem('tv-motion') === 'system'; } catch { return false; }
+  const [sound, soundOn] = useState(false);
+  const [cart,setCart] = useStoredList<Line>('tv-tour-cart',validLine);
+  const [saved,setSaved] = useStoredList<Line>('tv-favorites', x=>validLine(x) && !!x.draft && dishes.some(d=>d.id===x.dish));
+  const [receipts,setReceipts] = useStoredList<Receipt>('tv-receipts', x=>!!x && Number.isFinite(x.time) && Array.isArray(x.lines) && x.lines.every(validLine));
+  // Keep order stamps after their receipts age out of the 30-order history.
+  const [orderStamps, setOrderStamps] = useStoredList<string>('tv-order-stamps', id => dishes.some(d => d.id === id));
+  const orderedDishes = new Set(orderStamps);
+  for (const receipt of receipts) {
+    for (const line of receipt.lines) {
+      const dish = findCartDish(line.name, line.dish);
+      if (dish) orderedDishes.add(dish.id);
+    }
+  }
+  const [bill,setBill] = useState<Receipt|null>(null);
+  const [undo,setUndo] = useState<Line[]|null>(null);
+  const [drafts,setDrafts] = useState<Record<string,Draft>>({});
+  const [editing,setEditing] = useState<Line|null>(null);
+  function favorite(line:Line) {
+    setSaved(old=>old.some(x=>x.name===line.name) ? old.filter(x=>x.name!==line.name) : [line,...old]);
+  }
+  const [reduced, setReduced] = useState(() => {
+    try { return localStorage.getItem('tv-motion') === 'reduced'; } catch { return false; }
   });
-  const [systemReduced, setSystemReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const reduced = systemMotion && systemReduced;
+  const motionAnchor = useRef<{section: HTMLElement; offset: number} | null>(null);
+  function toggleMotion() {
+    // Pinned chapters change height when videos are disabled. Keep the current section in view.
+    const sections = site.current?.querySelectorAll<HTMLElement>('main > [id], footer');
+    const section = Array.from(sections ?? []).find(el => el.getBoundingClientRect().bottom > innerHeight * .35);
+    if (section) motionAnchor.current = {section, offset: section.getBoundingClientRect().top};
+    setReduced(value => !value);
+  }
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('tv-motion-reduced', reduced);
+    const anchor = motionAnchor.current;
+    if (anchor) {
+      const rect = anchor.section.getBoundingClientRect();
+      const offset = Math.max(anchor.offset, Math.min(0, innerHeight - rect.height));
+      window.scrollBy({ top: rect.top - offset, behavior: 'instant' });
+      motionAnchor.current = null;
+    }
     return () => document.documentElement.classList.remove('tv-motion-reduced');
   }, [reduced]);
   useEffect(() => {
-    try { localStorage.setItem('tv-motion', systemMotion ? 'system' : 'full'); } catch {}
-  }, [systemMotion]);
+    try { localStorage.setItem('tv-motion', reduced ? 'reduced' : 'full'); } catch {}
+  }, [reduced]);
   const [toast, setToast] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   const cartDialog = useRef<HTMLDialogElement>(null);
@@ -501,9 +531,6 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
   useEffect(() => {
     document.documentElement.classList.add('tv-document');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#100f0d');
-    const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
-    const onReduced = () => setSystemReduced(reducedQuery.matches);
-    reducedQuery.addEventListener('change', onReduced);
     const sections = chapters.map(({ id }) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
     const scrollReveals = Array.from(site.current?.querySelectorAll<HTMLElement>("[data-scroll-reveal]") || []);
     let frame = 0, lastTick = 0, layoutDirty = true, activeId = '';
@@ -567,7 +594,6 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
     return () => {
       layoutObserver.disconnect();
       document.documentElement.classList.remove('tv-document');
-      reducedQuery.removeEventListener('change', onReduced);
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('resize', relayout);
       cancelAnimationFrame(frame);
@@ -576,7 +602,7 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
     };
   }, []);
 
-  useEffect(() => { try { localStorage.setItem('tv-tour-cart', JSON.stringify(cart)); } catch {} }, [cart]);
+
 
   useEffect(() => {
     if (active !== 'story' || !sound) {
@@ -615,20 +641,51 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
     ) ?? null;
   }
 
-  function add(name: string, unit: number, dishId: string) {
+  function visit(id:string, draft?:Draft, line?:Line) {
+    closeCart();
+    setEditing(line ?? null);
+    setToast('');
+    if (draft) setDrafts(old=>({...old,[id]:draft}));
+    setSelected(id);
+    setMenuMode(draft?'builder':'detail');
+    history.replaceState(null,'','#menu');
+    requestAnimationFrame(()=>{
+      const menu=document.getElementById('menu');
+      menu?.scrollIntoView({behavior:'instant'});
+      if (!draft) menu?.focus({preventScroll:true});
+      else {
+        const drawer=menu?.querySelector<HTMLElement>('.lab-drawer-body');
+        if(drawer) drawer.scrollTop=0;
+        menu?.querySelector<HTMLButtonElement>('.lab-drawer-heading button')?.focus({preventScroll:true});
+      }
+    });
+  }
+
+  function add(name: string, unit: number, dishId: string, draft?:Draft) {
     const canonical = cartName(name, value => value, dishId);
     const matches = (line: Line) => cartName(line.name, value => value, line.dish) === canonical && line.unit === unit && (!line.dish || line.dish === dishId);
+    const edited = draft && editing?.dish===dishId ? editing : null;
+    const qty = edited?.qty ?? 1;
     animateCart();
-    setCart(old => old.some(matches)
-      ? old.map(line => matches(line) ? { ...line, name: canonical, dish: dishId, qty: Math.min(99, line.qty + 1) } : line)
-      : [...old, { name: canonical, unit, qty: 1, dish: dishId }]);
-    order(false);
+    setUndo(null);
+    setCart(old => {
+      const rest=old.filter(x=>x!==edited);
+      const next={name:canonical, dish:dishId, draft, unit, qty};
+      if (rest.some(matches)) return rest.map(x=>matches(x)?{...next,qty:Math.min(99,x.qty+qty)}:x);
+      if (edited) return old.map(x=>x===edited?next:x);
+      return [...old,next];
+    });
+    setBill(null);
+    setEditing(null);
+    if (edited) { setMenuMode('detail'); openCart(); return; }
     setToast('Đã thêm món vào giỏ');
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToast(''), 2800);
   }
 
   function openCart() {
+    setEditing(null);
+    setBill(null);
     setToast('');
     cartDialog.current?.showModal();
     setCartOpen(true);
@@ -656,12 +713,28 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
     return () => window.removeEventListener('hashchange', handleCartHash);
   }, []);
 
+  function checkout() {
+    if (!cart.length) return;
+    const receipt={time:Date.now(),lines:cart};
+    for (const line of receipt.lines) {
+      const dish = findCartDish(line.name, line.dish);
+      if (dish) orderedDishes.add(dish.id);
+    }
+    setOrderStamps([...orderedDishes]);
+    setReceipts(old=>[receipt,...old].slice(0,30));
+    setBill(receipt);
+    setUndo(null);
+    setCart([]);
+  }
+
   function changeQuantity(index: number, delta: number) {
+    setUndo(cart[index].qty+delta<=0 ? cart : null);
     animateCart();
     setCart(items => items.map((x, i) => i === index ? { ...x, qty: Math.min(99, x.qty + delta) } : x).filter(x => x.qty > 0));
   }
 
   function openBuilder() {
+    setEditing(null);
     setSelected('beef-noodle');
     setMenuMode('builder');
     go('menu');
@@ -683,9 +756,6 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
           onClick={event => event.currentTarget.closest('nav')?.hidePopover()}>
           <span>{number} / </span>{t(label)}
         </a>)}
-        <button type="button" aria-pressed={systemMotion} onClick={() => setSystemMotion(value => !value)}>
-          {t('Theo cài đặt giảm chuyển động của máy')}
-        </button>
       </nav>
       <div className="tv-header-actions">
         <button className="tv-language" type="button" aria-label={t('Chuyển ngôn ngữ')} onClick={() => {
@@ -695,6 +765,16 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
           history.replaceState(null, '', url);
           setLang(next);
         }}><span lang="vi" className={lang === 'vi' ? 'active' : undefined}>VI</span><span aria-hidden="true"> / </span><span lang="zh-Hant" className={lang === 'zh-TW' ? 'active' : undefined}>繁體</span></button>
+        <button type="button" className="tv-motion-toggle" aria-pressed={reduced}
+          aria-label={t('Giảm hiệu ứng')} title={t(reduced ? 'Bật lại đầy đủ hiệu ứng' : 'Giảm hiệu ứng cho máy yếu')}
+          onClick={toggleMotion}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 18a10 10 0 1 1 18 0M5 14h1m6-7v1m6 6h1"/>
+            <path d={reduced ? 'M12 16 7 10' : 'M12 16 17 9'}/>
+            <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>{t(reduced ? 'Đang giảm hiệu ứng' : 'Giảm hiệu ứng')}</span>
+        </button>
         <button ref={cartTrigger} className="tv-cart-link" type="button" aria-haspopup="dialog" aria-expanded={cartOpen} aria-controls="cart" onClick={openCart}
           aria-label={t('Giỏ món, ') + count + t(' món') + ', ' + currency(total)}><Icon name="bag" /><span>{t('Giỏ món')}</span><b>{count}</b><strong>{currency(total)}</strong></button>
       </div>
@@ -709,8 +789,11 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
           <Icon name={sound ? 'sound' : 'mute'} />{t(sound ? 'Tắt âm thanh bếp' : 'Nghe âm thanh bếp')}
         </button>
       } />
-      <TasteMenu selected={selected} setSelected={setSelected} mode={menuMode} setMode={setMenuMode}
+      <TasteMenu selected={selected} setSelected={id=>{if(id!==selected) setEditing(null); setSelected(id);}} mode={menuMode}
+        setMode={mode=>{if(mode==='detail') setEditing(null); setMenuMode(mode);}}
+        drafts={drafts} setDrafts={setDrafts} book={{editing:!!editing,saved,favorite}}
         onAdd={add} reduced={reduced} onDraftChange={animateCart} />
+      <TravelBook stamps={orderedDishes} visit={visit} saved={saved} remove={i=>setSaved(old=>old.filter((_,j)=>i!==j))} history={receipts}/>
       <div id="field-guide"><FieldNotes /></div>
     </main>
     <footer id="outro" className="tv-site-footer">
@@ -722,21 +805,24 @@ function Tour({ setLang }: { setLang: (lang: 'vi' | 'zh-TW') => void }) {
       onClick={e => { if (e.target === e.currentTarget) closeCart(); }}>
       <div className="tv-cart-panel">
         <div className="tv-cart-panel-head">
-          <div><span className="tv-kicker">YOUR SELECTION <span>購物車</span></span><h2 id="tv-cart-title">{t("Giỏ món")}<small>{count}</small></h2></div>
+          <div><span className="tv-kicker">{bill?'TASTEVERSE · 食界':'YOUR SELECTION · 購物車'}</span><h2 id="tv-cart-title">{bill?t('Đã đặt món thử!'):<>{t("Giỏ món")}<small>{count}</small></>}</h2></div>
           <button className="tv-cart-close" aria-label={t("Đóng giỏ món")} onClick={closeCart} autoFocus><Icon name="close" size={22}/></button>
         </div>
-        {ordered ? <div className="tv-order-confirm"><span><Icon name="check" size={32} /></span><h3>{t("Đã đặt món thử!")}</h3><p>{t("Món ăn của bạn đang được chuẩn bị.")}</p><button className="tv-primary" onClick={browseMenu}>{t("Tiếp tục khám phá")}</button></div> : cart.length === 0 ?
+        {undo && <button className="book-link tv-undo" onClick={()=>{setCart(undo);setUndo(null);}}>↶ {t('Hoàn tác xóa món')}</button>}
+        {bill ? <div className="tv-cart-items"><Bill bill={bill}/><button className="tv-primary" onClick={browseMenu}>{t('Tiếp tục khám phá')}</button></div> : cart.length === 0 ?
           <div className="tv-empty"><Icon name="bag" size={34} /><h3>{t("Giỏ món đang trống")}</h3><p>{t("Thêm một món bạn yêu thích để bắt đầu.")}</p><button className="tv-primary" onClick={browseMenu}>{t("Khám phá thực đơn")}</button></div> :
           <><div className="tv-cart-items">{cart.map((x, i) => <div className="tv-row" key={x.dish + ':' + x.name + ':' + x.unit}>
             <img src={editorial + (x.dish || 'beef-noodle') + '.webp'} alt="" />
-            <div className="tv-row-name"><strong>{cartName(x.name, t, x.dish)}</strong><small>{currency(x.unit)}</small></div>
+            <div className="tv-row-name"><strong>{cartName(x.name, t, x.dish)}</strong><small>{currency(x.unit)}</small>
+              {x.draft && x.dish && <button className="book-link" onClick={()=>visit(x.dish!,x.draft,x)}>{t('Sửa món')}</button>}</div>
             <div className="tv-quantity"><button aria-label={t("Giảm số lượng")} onClick={() => changeQuantity(i, -1)}><Icon name="minus" size={15} /></button><span>{x.qty}</span><button aria-label={t("Tăng số lượng")} onClick={() => changeQuantity(i, 1)}><Icon name="plus" size={15} /></button></div>
-            <b>{currency(x.unit * x.qty)}</b><button className="tv-remove" aria-label={t("Xóa ") + cartName(x.name, t, x.dish)} onClick={() => { animateCart(); setCart(items => items.filter((_, j) => j !== i)); }}><Icon name="close" size={18} /></button>
+            <b>{currency(x.unit * x.qty)}</b><button className="tv-remove" aria-label={t("Xóa ") + cartName(x.name, t, x.dish)} onClick={() => changeQuantity(i,-x.qty)}><Icon name="close" size={18} /></button>
           </div>)}</div>
-          <div className="tv-cart-panel-foot"><div className="tv-order-total"><span>{t("Tổng tiền")}</span><strong aria-live="polite">{currency(total)}</strong></div><button className="tv-primary tv-order-button" onClick={() => { order(true); setCart([]); }}>{t("Đặt món thử")}</button><button className="tv-cart-continue" onClick={closeCart}>{t("Tiếp tục chọn món")}</button></div></>}
+          <div className="tv-cart-panel-foot"><div className="tv-order-total"><span>{t("Tổng tiền")}</span><strong aria-live="polite">{currency(total)}</strong></div><button className="tv-primary tv-order-button" onClick={checkout}>{t("Đặt món thử")}</button><button className="tv-cart-continue" onClick={closeCart}>{t("Tiếp tục chọn món")}</button></div></>}
       </div>
     </dialog>
-    {toast && <div className="tv-toast" role="status"><span><Icon name="check" size={20} /></span>{t(toast)}<button type="button" onClick={openCart}>{t("Xem giỏ")}</button></div>}
+    {toast && <div className="tv-toast" role="status"><span><Icon name="check" size={20} /></span>{t(toast)}
+      <button type="button" onClick={openCart}>{t("Xem giỏ")}</button></div>}
   </div>;
 }
 

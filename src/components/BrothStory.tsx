@@ -24,11 +24,17 @@ export default function BrothStory({ reduced, audio, openBuilder }: {
   const video = useRef<HTMLVideoElement>(null);
   const schedule = useRef(() => {});
   const chapter = chapters[index];
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry])=>setNear(entry.isIntersecting), {rootMargin:'100% 0px'});
+    if (film.current) observer.observe(film.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const scene = film.current;
     const viewport = stage.current;
-    if (!scene || !viewport) return;
+    if (!scene || !viewport || !near) return;
     if (reduced) {
       scene.style.setProperty('--film-progress', String(stops[index]));
       return;
@@ -71,7 +77,7 @@ export default function BrothStory({ reduced, audio, openBuilder }: {
       window.removeEventListener('scroll', queue);
       viewport.style.removeProperty('--film-entrance');
     };
-  }, [index, reduced]);
+  }, [index, reduced, near]);
 
   function choose(next: number) {
     const scene = film.current;
@@ -90,8 +96,8 @@ export default function BrothStory({ reduced, audio, openBuilder }: {
   return <section id="story" ref={film} className="tv-film" aria-label={t('Câu chuyện')}>
     <div className="tv-film-stage" ref={stage}>
       <div className="tv-film-shot" key={chapter.media} aria-hidden="true">
-        <img src={poster} alt="" />
-        {!reduced && <video ref={video} muted playsInline preload="auto"
+        <img loading="lazy" src={poster} alt="" />
+        {near && !reduced && <video ref={video} muted playsInline preload="auto"
           src={assetRoot + 'story/' + chapter.media + '.mp4?v=3'}
           onLoadedData={() => schedule.current()} onSeeked={event => {
             event.currentTarget.classList.add('ready');
@@ -120,7 +126,7 @@ export default function BrothStory({ reduced, audio, openBuilder }: {
             onClick={() => choose(position)}><i aria-hidden="true" /><b>{entry.time}</b><span>{t(entry.label)}</span></button>;
         })}
       </div>
-      <div className="tv-film-footer">{audio}<span>02 / 04 — {t('Câu chuyện')}</span></div>
+      <div className="tv-film-footer">{audio}<span>02 / 05 — {t('Câu chuyện')}</span></div>
     </div>
   </section>;
 }

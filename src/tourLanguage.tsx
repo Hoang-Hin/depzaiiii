@@ -22,11 +22,16 @@ export function readTourLanguage(): Lang {
   }
 }
 
+export function findCartDish(name: string, dishId?: string) {
+  const [title] = name.split(' · ');
+  return dishes.find(entry => entry.id === dishId) ?? dishes.find(entry => entry.name === title || entry.zh === title
+    || recipes[entry.id]?.title === title || translations[recipes[entry.id]?.title] === title);
+}
+
 // Older builds stored the translated label instead of the original recipe name.
 export function cartName(name: string, t: (text: string) => string, dishId?: string) {
   const [title, ...ingredients] = name.split(' · ');
-  const dish = dishes.find(entry => entry.id === dishId || entry.name === title || entry.zh === title
-    || recipes[entry.id]?.title === title || translations[recipes[entry.id]?.title] === title);
+  const dish = findCartDish(name, dishId);
   if (!dish) return name;
   const recipe = recipes[dish.id];
   const names = [dish.name, ...(recipe ? [recipe.title, ...recipe.bases.map(base => base.name), ...recipe.ingredients.map(item => item.name)] : [])];

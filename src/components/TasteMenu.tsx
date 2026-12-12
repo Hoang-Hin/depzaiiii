@@ -8,8 +8,24 @@ import { useTourLanguage } from '../tourLanguage';
 import { IngredientDetail, IngredientTag } from './IngredientCallout';
 
 export type MenuMode = 'detail' | 'builder';
-type AddToCart = (name: string, price: number, dishId: string) => void;
-type Draft = { base: string; ingredients: string[] };
+type AddToCart = (name: string, price: number, dishId: string, draft?:Draft) => void;
+import type { Draft, Line } from './TravelBook';
+type Cookbook = { editing:boolean; saved:Line[]; favorite:(line:Line)=>void };
+const classics: Record<string,string[]> = {
+  'beef-noodle':['noodles','beef-shank','greens','scallion','cilantro'],
+  'lu-rou-fan':['rice','pork','egg','pickle'],
+  'xiao-long-bao':['liner','dumplings','scallion'],
+  'bubble-tea':[],
+};
+function missing(id:string, items:Ingredient[]) {
+  const has=(key:string)=>items.some(i=>i.id===key || i.group===key);
+  if(id==='beef-noodle' && !has('noodle')) return 'Hãy chọn một loại mì.';
+  if(id==='beef-noodle' && !items.some(item=>item.id.startsWith('beef-'))) return 'Chọn bắp, gân hoặc nạm bò.';
+  if(id==='lu-rou-fan' && (!has('rice') || !has('pork'))) return 'Chọn cơm trắng và một loại thịt kho.';
+  if(id==='xiao-long-bao' && !has('dumplings') && !(has('wrapper') && has('filling') && has('soup')))
+    return 'Chọn tiểu long bao hoặc đủ vỏ, nhân và thạch súp.';
+  return '';
+}
 type GlyphName = 'bag' | 'plus' | 'check' | 'close' | 'reset' | 'chevron';
 const currency = (price: number) => 'NT$' + price.toLocaleString('en-US');
 const DRAG_TYPE = 'application/x-tasteverse-ingredient';
@@ -110,7 +126,8 @@ function ExploreMedia({ dish, reduced, expanded, toggle }: {
   </div>;
 }
 
-function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduced }: {
+function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduced, book }: {
+  book:Cookbook;
   dish: Dish; recipe: Recipe; draft: Draft; change: (draft: Draft) => void; open: boolean;
   close: () => void; onAdd: AddToCart; reduced: boolean;
 }) {
@@ -193,13 +210,26 @@ function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduce
     commit({...current,ingredients:[...kept,item.id]});
   };
   const remove = (id: string) => { cancelFlight(id); const current=latestDraft.current; commit({...current,ingredients:current.ingredients.filter(i=>i!==id)}); };
-  const reset = () => { flights.current.forEach(animation=>animation.cancel()); flights.current.clear(); setFlying([]); commit({base:recipe.bases[0].id,ingredients:[]}); };
+  function reset(ingredients:string[] = []) {
+    flights.current.forEach(animation=>animation.cancel());
+    flights.current.clear();
+    setFlying([]);
+    commit({base:recipe.bases[0].id,ingredients});
+  }
   const drop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault(); setOver(false); setDragging(null);
     const id = e.dataTransfer.getData(DRAG_TYPE) || e.dataTransfer.getData('text/plain') || dragging;
     if (id) pick(id,{x:e.clientX,y:e.clientY,width:88});
   };
-  const add = () => onAdd([recipe.title, vessel.name, ...selected.map(item => item.name)].join(' · '), price, dish.id);
+  const tea = dish.id === 'bubble-tea';
+  const warning = missing(dish.id,selected);
+  const options: ['spice'|'sugar'|'ice',string,string[]][] = tea
+    ? [['sugar','Độ ngọt',['50% đường','Không đường','30% đường','100% đường']],['ice','Lượng đá',['Đá thường','Ít đá','Không đá']]]
+    : [['spice','Độ cay',['Không cay','Cay nhẹ','Cay vừa','Cay nhiều']]];
+  const name = [recipe.title, vessel.name, ...selected.map(item=>item.name),
+    ...options.map(([key,,values])=>draft[key] ?? values[0])].join(' · ');
+  const liked = book.saved.some(line=>line.name===name);
+  const add = () => { if (!warning) onAdd(name,price,dish.id,draft); };
   function inBowl(x:number,y:number) {
     const box=dropZone.current?.getBoundingClientRect();
     return !!box && x>=box.left && x<=box.right && y>=box.top && y<=box.bottom;
@@ -240,12 +270,12 @@ function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduce
         onDrop={drop}>
         <div className="lab-drop-orbit" aria-hidden="true" />
         <div ref={bowlRef} className="lab-bowl" aria-label={t(recipe.title)}>
-          <img className="lab-vessel" src={vessel.img} alt={t(vessel.name)} style={{width:(vessel.w||80)+'%'}}/>
+          <img className={tea?"lab-vessel tea-photo":"lab-vessel"} src={vessel.img} alt={t(vessel.name)} style={{width:(vessel.w||80)+'%'}}/>
           {selected.map(item=><img className={'lab-bowl-item' + (flying.includes(item.id) ? ' lab-ingredient-in-flight' : '')} key={item.id} src={item.img} alt={t(item.name)}
             style={{left:item.x+'%',top:item.y+'%',width:item.w+'%',zIndex:item.z}}/>)}
           {pulse>0 && <div key={pulse} className="lab-drop-pulse" aria-hidden="true"><i /><i /><span /><span /><span /></div>}
         </div>
-        <div className="lab-bowl-hint"><span>{over?t("Thả ngay!"):t(recipe.dropHint)}</span><small>{dragging ? t('Đang kéo nguyên liệu') : t('Kéo hoặc chạm để thêm.')}</small></div>
+        <div className="lab-bowl-hint"><span>{over?t("Thả ngay!"):t(recipe.dropHint)}</span><small>{tea ? '' : dragging ? t('Đang kéo nguyên liệu') : t('Kéo hoặc chạm để thêm.')}</small></div>
       </div>
       <aside className="lab-controls" aria-label={t('Tự phối')}>
         <div className="lab-drawer-heading">
@@ -253,7 +283,11 @@ function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduce
           <button ref={closeButton} type="button" onClick={close} aria-label={t('Đóng tự phối')}><Glyph name="close" /></button>
         </div>
         <div className="lab-drawer-body">
-          <div className="lab-pantry">
+          <div className="recipe-tools">
+            <button onClick={()=>reset(classics[dish.id])}>{t('Dùng công thức gợi ý')} ↗</button>
+            <button aria-pressed={liked} disabled={!!warning} onClick={()=>book.favorite({name,unit:price,dish:dish.id,draft,qty:1})}>{liked?'♥ ':'♡ '}{t(liked?'Đã lưu':'Lưu')}</button>
+          </div>
+          {!tea && <div className="lab-pantry">
             <div className="lab-pantry-heading">
               <h4>{t('Khay nguyên liệu')}</h4>
               <div className="lab-tray-nav">
@@ -264,32 +298,38 @@ function DishWorkbench({ dish, recipe, draft, change, open, close, onAdd, reduce
             <div className="lab-ingredient-tray" ref={tray}>{recipe.ingredients.map(item=>{
               const checked = draft.ingredients.includes(item.id);
               return <button key={item.id} type="button" className={'lab-ingredient'+(checked?' chosen':'')+(dragging===item.id?' grabbing':'')+(flying.includes(item.id)?' flying':'')} draggable={false} aria-pressed={checked} aria-label={checked?t(item.name)+t(' đã thêm'):t('Thêm nguyên liệu ')+t(item.name)}
-                onPointerDown={e=>startPointer(e,item)} onPointerMove={e=>movePointer(e,item)} onPointerUp={e=>stopPointer(e)} onPointerCancel={e=>stopPointer(e,true)} onClick={e=>{if(ignoreClick.current){ignoreClick.current=false;return;}const rect=e.currentTarget.querySelector('img')?.getBoundingClientRect() || e.currentTarget.getBoundingClientRect();pick(item.id,{x:rect.left+rect.width/2,y:rect.top+rect.height/2,width:rect.width});}}>
-                <img src={item.img} alt="" draggable={false}/><span>{t(item.name)}</span><small>+{currency(item.price)}</small><i>{checked?<Glyph name="check" size={12}/>:<Glyph name="plus" size={12}/>}</i>
+                onPointerDown={e=>startPointer(e,item)} onPointerMove={e=>movePointer(e,item)} onPointerUp={e=>stopPointer(e)} onPointerCancel={e=>stopPointer(e,true)} onClick={e=>{if(ignoreClick.current){ignoreClick.current=false;return;}if(checked){remove(item.id);return;}const rect=e.currentTarget.querySelector('img')?.getBoundingClientRect() || e.currentTarget.getBoundingClientRect();pick(item.id,{x:rect.left+rect.width/2,y:rect.top+rect.height/2,width:rect.width});}}>
+                <img loading="lazy" src={item.img} alt="" draggable={false}/><span>{t(item.name)}</span><small>+{currency(item.price)}</small><i>{checked?<Glyph name="check" size={12}/>:<Glyph name="plus" size={12}/>}</i>
               </button>;
             })}</div>
-          </div>
+          </div>}
           <div className="lab-recipe">
-            <div className="lab-recipe-heading"><span>{t('ĐÃ THÊM ')}<b>{String(selected.length).padStart(2,'0')}</b></span><button type="button" onClick={reset} title={t("Đặt lại nguyên liệu")} aria-label={t("Đặt lại nguyên liệu")}><Glyph name="reset" size={16}/></button></div>
+            {options.map(([key,label,values])=><div className="recipe-options" key={key}>
+              <strong>{t(label)}</strong>
+              {values.map(value=><button key={value} aria-pressed={(draft[key]??values[0])===value} onClick={()=>commit({...draft,[key]:value})}>{t(value)}</button>)}
+            </div>)}
+            {!tea && <div className="lab-recipe-heading"><span>{t('ĐÃ THÊM ')}<b>{String(selected.length).padStart(2,'0')}</b></span><button type="button" onClick={()=>reset()} title={t("Đặt lại nguyên liệu")} aria-label={t("Đặt lại nguyên liệu")}><Glyph name="reset" size={16}/></button></div>}
             {recipe.bases.length>1 && <div className="lab-base-selector" aria-label={t("Chọn nước dùng")}>{recipe.bases.map(b=>
               <button key={b.id} type="button" aria-pressed={vessel.id===b.id} onClick={()=>commit({...latestDraft.current,base:b.id})}>{t(b.name)}</button>)}</div>}
             <div className="lab-recipe-base"><span>{t(vessel.name)}</span><b>{currency(vessel.price)}</b></div>
             <div className="lab-recipe-items">
-              {!selected.length && <p>{t("Chưa có nguyên liệu.")}<br/>{t("Kéo hoặc chạm để thêm.")}</p>}
+              {!tea && !selected.length && <p>{t("Chưa có nguyên liệu.")}<br/>{t("Kéo hoặc chạm để thêm.")}</p>}
               {selected.map(item=><div key={item.id} className="lab-recipe-line"><img src={item.img} alt=""/><span>{t(item.name)}<small>+{currency(item.price)}</small></span><button type="button" aria-label={t("Gắp ")+t(item.name)+t(' ra')} onClick={()=>remove(item.id)}><Glyph name="close" size={15}/></button></div>)}
             </div>
           </div>
         </div>
         <div className="lab-drawer-footer">
+          {warning && <small className="recipe-warning" role="status">{t(warning)}</small>}
           <div className="lab-recipe-total"><span>{t('Tổng tiền')}</span><strong aria-live="polite">{currency(price)}</strong></div>
-          <button className="lab-add" type="button" onClick={add} disabled={!selected.length}><Glyph name="bag" size={17}/>{t('Thêm vào giỏ')}</button>
+          <button className="lab-add" type="button" onClick={add} disabled={!!warning}><Glyph name="bag" size={17}/>{t(book.editing?'Cập nhật món':'Thêm vào giỏ')}</button>
         </div>
       </aside>
       {open && ghost && createPortal(<div className="lab-drag-ghost" aria-hidden="true" style={{left:ghost.x,top:ghost.y,'--lab-accent':dish.color} as CSSProperties}><img src={ghost.item.img} alt=""/><span>{t(ghost.item.name)}</span></div>,document.body)}
   </div>;
 }
 
-export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd, reduced, onDraftChange }: {
+export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd, reduced, onDraftChange, book, drafts, setDrafts }: {
+  book:Cookbook; drafts:Record<string,Draft>; setDrafts:React.Dispatch<React.SetStateAction<Record<string,Draft>>>;
   selected: string; setSelected: (id: string) => void; mode: MenuMode; setMode: (mode: MenuMode) => void;
   onAdd: AddToCart; reduced: boolean; onDraftChange: () => void;
 }) {
@@ -299,7 +339,11 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
   const [entered, setEntered] = useState(false);
   useEffect(() => {
     if (!entered || reduced) return;
-    dishes.forEach(entry => { const image = new Image(); image.src = shot(entry.id); });
+    if ((navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData) return;
+    const idle = window.setTimeout(() => dishes.forEach(entry => {
+      const image = new Image(); image.fetchPriority = 'low'; image.src = shot(entry.id);
+    }), 600);
+    return () => clearTimeout(idle);
   }, [entered, reduced]);
   useEffect(() => {
     const stage = section.current;
@@ -318,7 +362,7 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
     return () => cancelAnimationFrame(frame);
   }, []);
   const [expandedDish, setExpandedDish] = useState<string | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+
   const dish = dishes.find(entry => entry.id === selected) ?? dishes[0];
   const position = dishes.indexOf(dish);
   const recipe = recipes[dish.id];
@@ -360,7 +404,9 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
     return () => wraps.forEach(animation => animation.cancel());
   }, [position, reduced]);
 
-  const toggleLayers = () => setExpandedDish(value => value === dish.id ? null : dish.id);
+  const toggleLayers = () => {
+    setExpandedDish(expanded ? null : dish.id);
+  };
 
   function select(next: Dish) {
     if (next.id === dish.id && !custom) { toggleLayers(); return; }
@@ -405,8 +451,8 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
           return <div className="lab-orbit-slot" key={entry.id} data-index={index} data-wrap={wraps ? '' : undefined}
             style={{ '--slot': offset } as CSSProperties}>
             <button type="button" className="lab-orbit-icon" data-dish={entry.id} aria-pressed={index === position}
-              aria-label={t(entry.name)} onClick={() => select(entry)}>
-              <img src={photoRoot + entry.id + '.webp'} alt="" draggable={false} />
+              title={t(entry.name)} aria-label={t(entry.name)} onClick={() => select(entry)}>
+              <img loading="lazy" src={photoRoot + entry.id + '.webp'} alt="" draggable={false} />
             </button>
           </div>;
         })}
@@ -418,7 +464,7 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
         </div>
         <div className="lab-dish-actions">
           {!custom && <button type="button" className="lab-add" onClick={() => onAdd(dish.name, dish.price, dish.id)}>
-            <Glyph name="plus" size={15} />{t('Giỏ món')}
+            <Glyph name="plus" size={15} />{t('Thêm vào giỏ')}
           </button>}
           {recipe && <button ref={builderToggle} type="button" className="lab-mode-toggle" aria-expanded={custom}
             onClick={() => {
@@ -431,7 +477,7 @@ export default function TasteMenu({ selected, setSelected, mode, setMode, onAdd,
             }}>{t(custom ? 'Khám phá' : 'Tự phối')}</button>}
         </div>
       </div>
-      {recipe && <DishWorkbench key={dish.id} dish={dish} recipe={recipe}
+      {entered && recipe && <DishWorkbench book={book} key={dish.id} dish={dish} recipe={recipe}
         draft={drafts[dish.id] ?? { base: recipe.bases[0].id, ingredients: [] }}
         open={custom} close={closeBuilder} onAdd={onAdd} reduced={reduced} change={next => {
           setDrafts(old => ({ ...old, [dish.id]: next }));

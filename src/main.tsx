@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import gsap from 'gsap';
-import App from './App';
+import { lazy, Suspense } from 'react';
+const App = lazy(() => import('./App'));
 import TaiwanTour from './components/TaiwanTour';
 import './styles/app.css';
 import './styles/zh-hant.css';
@@ -11,4 +12,4 @@ if (import.meta.env.DEV) (window as unknown as { __gsap: typeof gsap }).__gsap =
 
 const explorer = new URLSearchParams(window.location.search).get('view') === 'explorer';
 if (!explorer) document.documentElement.classList.add('tv-document');
-createRoot(document.getElementById('root')!).render(explorer ? <App /> : <TaiwanTour />);
+createRoot(document.getElementById('root')!).render(explorer ? <Suspense fallback={null}><App /></Suspense> : <TaiwanTour />);
